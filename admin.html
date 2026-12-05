@@ -44,7 +44,14 @@
 .cmp.chk{display:flex;align-items:center;gap:8px;padding-top:20px}
 .cmp.chk input{width:auto}
 .vacio{color:var(--gris);padding:18px 0}
-@media(max-width:520px){.turno{grid-template-columns:1fr}}
+.k-item{background:var(--blanco);border:1px solid var(--linea);border-radius:10px;margin-bottom:10px}
+.k-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:14px 16px;background:none;border:0;font:inherit;color:var(--carbon);text-align:left;cursor:pointer}
+.k-cab:focus-visible{outline:2px solid var(--champagne);outline-offset:-2px;border-radius:10px}
+.k-det{padding:0 16px 16px;border-top:1px solid var(--linea)}
+.k-tit{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);margin:16px 0 8px}
+.k-hist{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--linea);font-size:.92rem}
+.k-hist:last-child{border-bottom:0}
+@media(max-width:520px){.turno{grid-template-columns:1fr}.k-hist{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -72,6 +79,7 @@
     <nav class="tabs" id="tabs">
       <button data-tab="turnos" class="act" type="button">Turnos</button>
       <button data-tab="servicios" type="button">Servicios</button>
+      <button data-tab="clientas" type="button">Clientas</button>
       <button data-tab="cupos" type="button">Cupos</button>
     </nav>
 
@@ -90,6 +98,12 @@
       <div id="s-lista"></div>
       <button class="btn btn-contorno btn-sm" id="s-nuevo" type="button">Agregar servicio</button>
       <p class="det">Los servicios nuevos se crean desactivados. Completalos y activalos para que aparezcan en la web.</p>
+    </div>
+
+    <div id="tab-clientas" hidden>
+      <div class="nav"><input type="search" id="k-buscar" placeholder="Buscar por nombre, celular o DNI" aria-label="Buscar clienta" style="width:100%"></div>
+      <p class="det" id="k-cuenta" style="margin-bottom:12px"></p>
+      <div id="k-lista"></div>
     </div>
 
     <div id="tab-cupos" hidden>
@@ -127,8 +141,8 @@ function entrar() { mostrar('p-panel'); cargarTurnos(); }
 $('#tabs').onclick = e => {
   const t = e.target.dataset.tab; if (!t) return;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('act', b === e.target));
-  ['turnos', 'servicios', 'cupos'].forEach(x => $('#tab-' + x).hidden = x !== t);
-  if (t === 'turnos') cargarTurnos(); if (t === 'servicios') cargarServicios(); if (t === 'cupos') cargarCupos();
+  ['turnos', 'servicios', 'clientas', 'cupos'].forEach(x => $('#tab-' + x).hidden = x !== t);
+  if (t === 'turnos') cargarTurnos(); if (t === 'servicios') cargarServicios(); if (t === 'clientas') cargarClientas(); if (t === 'cupos') cargarCupos();
 };
 
 /* ---------- turnos ---------- */
@@ -244,6 +258,74 @@ async function cargarCupos() {
       b.textContent = error ? 'Error, reintenta' : 'Guardado'; setTimeout(() => b.textContent = 'Guardar', 1800);
     };
     card.append(g, b); lista.append(card);
+  });
+}
+
+/* ---------- clientas ---------- */
+let CLIENTAS = [];
+const fechaLarga = x => new Date(x).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: TZ });
+async function cargarClientas() {
+  const lista = $('#k-lista'); lista.textContent = 'Cargando…'; $('#k-cuenta').textContent = '';
+  const { data, error } = await db.from('clientes').select('*').order('nombre');
+  lista.textContent = '';
+  if (error) { lista.append(el('p', 'vacio', 'No pudimos cargar las clientas.')); return; }
+  CLIENTAS = data || [];
+  dibujarClientas();
+}
+$('#k-buscar').oninput = () => dibujarClientas();
+function dibujarClientas() {
+  const q = $('#k-buscar').value.trim().toLowerCase(), qn = q.replace(/\D/g, '');
+  const lista = $('#k-lista'); lista.textContent = '';
+  const v = CLIENTAS.filter(c => !q || (c.nombre || '').toLowerCase().includes(q) || (qn && ((c.celular || '').includes(qn) || (c.dni || '').includes(qn))));
+  $('#k-cuenta').textContent = v.length + (v.length === 1 ? ' clienta' : ' clientas');
+  if (!v.length) { lista.append(el('p', 'vacio', 'No hay clientas con ese dato.')); return; }
+  v.forEach(c => lista.append(itemClienta(c)));
+}
+function itemClienta(c) {
+  const w = el('div', 'k-item');
+  const cab = el('button', 'k-cab'); cab.type = 'button'; cab.setAttribute('aria-expanded', 'false');
+  const izq = el('span'); izq.append(el('strong', null, c.nombre || 'Sin nombre'), el('div', 'det', 'Cel. ' + (c.celular || '—') + (c.dni ? ' · DNI ' + c.dni : '')));
+  cab.append(izq, el('span', 'det', 'Ver'));
+  const det = el('div', 'k-det'); det.hidden = true;
+  let cargado = false;
+  cab.onclick = async () => {
+    det.hidden = !det.hidden; cab.setAttribute('aria-expanded', String(!det.hidden));
+    if (det.hidden || cargado) return;
+    cargado = true; det.textContent = 'Cargando…';
+    await detalleClienta(c, det);
+  };
+  w.append(cab, det);
+  return w;
+}
+async function detalleClienta(c, det) {
+  const [d, t] = await Promise.all([
+    db.from('diagnosticos').select('respuestas, created_at').eq('cliente_id', c.id).order('created_at', { ascending: false }).limit(1),
+    db.from('turnos').select('*, servicios(nombre)').eq('cliente_id', c.id).order('inicio', { ascending: false })
+  ]);
+  det.textContent = '';
+  const cel = (c.celular || '').replace(/\D/g, '');
+  if (cel.length === 10) { const a = el('a', 'btn btn-contorno btn-sm', 'WhatsApp'); a.href = 'https://wa.me/549' + cel; a.target = '_blank'; a.rel = 'noopener'; a.style.marginTop = '14px'; det.append(a); }
+
+  det.append(el('p', 'k-tit', 'Diagnóstico capilar'));
+  if (d.error) det.append(el('p', 'det', 'No pudimos cargar el diagnóstico.'));
+  else if (!d.data.length) det.append(el('p', 'det', 'Esta clienta no completó el diagnóstico.'));
+  else {
+    const box = el('div', 'diag-box');
+    Object.entries(d.data[0].respuestas).forEach(([k, v]) => { const r = el('div'); r.append(el('strong', null, (ETIQ[k] || k) + ': '), v); box.append(r); });
+    det.append(box);
+  }
+
+  det.append(el('p', 'k-tit', 'Historial de turnos'));
+  if (t.error) { det.append(el('p', 'det', 'No pudimos cargar el historial.')); return; }
+  if (!t.data.length) { det.append(el('p', 'det', 'Todavía no tiene turnos.')); return; }
+  const hechos = t.data.filter(x => x.estado === 'completado').length, cancel = t.data.filter(x => x.estado === 'cancelado').length;
+  det.append(el('p', 'det', t.data.length + ' turnos · ' + hechos + ' completados · ' + cancel + ' cancelados'));
+  t.data.forEach(x => {
+    const f = el('div', 'k-hist');
+    f.append(el('span', 't-hora', fechaLarga(x.inicio)));
+    const m = el('div'); const l1 = el('div'); l1.append(el('strong', null, (x.servicios && x.servicios.nombre) || 'Servicio'), el('span', 'badge', x.estado)); m.append(l1);
+    m.append(el('div', 'det', hora(x.inicio) + ' a ' + hora(x.fin) + ' · Seña ' + plata(x.sena_monto) + ' · ' + (x.sena_pagada ? 'pagada' : 'pendiente')));
+    f.append(m); det.append(f);
   });
 }
 
