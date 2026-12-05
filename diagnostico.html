@@ -64,7 +64,6 @@ const PREGUNTAS = [
   { k:'puntas', t:'¿Cómo están tus puntas?', o:['Las veo saludables','Las veo abiertas','Las veo ásperas'] },
   { k:'cuero_cabelludo', t:'¿Cómo describirías tu cuero cabelludo?', o:['Saludable','Con picor','Con descamación o caspa','Algo seco o tenso','Graso'] },
   { k:'preocupacion', t:'¿Cuál es tu principal preocupación?', o:['Caída del cabello','Mantenimiento del color o decoloración','Sensibilidad del cuero cabelludo','Cabello dañado, apagado o desvitalizado'] },
-  { k:'kscan', t:'¿Quieres hacerte un K-Scan (scanner Kérastase) en el salón?', o:['Sí, claro','No estoy segura, quiero más información'] }
 ];
 let resp = {}, i = 0, cliente = {};
 const vis = () => PREGUNTAS.filter(p => !p.si || p.si(resp));
