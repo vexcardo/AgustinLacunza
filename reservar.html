@@ -24,6 +24,11 @@
 .resumen span:first-child{color:var(--gris)}
 .resumen span:last-child{text-align:right}
 .aviso{font-size:.88rem;color:var(--gris);margin-bottom:20px}
+.kscan{background:var(--blanco);border:1px solid var(--champagne);border-radius:10px;padding:18px 18px 16px;margin:6px 0 8px;box-shadow:inset 4px 0 0 var(--champagne)}
+.kscan .etq{display:inline-block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#7d6a4d;border:1px solid var(--champagne);border-radius:99px;padding:2px 10px;margin-bottom:10px}
+.kscan h2{font-weight:500;font-size:1.1rem;line-height:1.3;margin-bottom:8px}
+.kscan p{font-size:.92rem;color:var(--gris)}
+.nota-grupo{font-size:.88rem;color:var(--gris);margin:-4px 0 12px}
 .dia:focus-visible,.hora:focus-visible{outline:2px solid var(--champagne);outline-offset:3px}
 </style>
 </head>
@@ -35,6 +40,11 @@
   <section class="pantalla" id="p-servicios" hidden>
     <p class="firma-chica" id="saludo"></p>
     <h1>Elige tu servicio</h1>
+    <aside class="kscan" aria-labelledby="ks-tit">
+      <span class="etq">Sin cargo</span>
+      <h2 id="ks-tit">Diagnóstico capilar con K-Scan de Kérastase</h2>
+      <p>Con una cámara de alta definición, que combina tecnología de triple luz e IA para determinar niveles de hidratación, oleosidad, sensibilidad, densidad y porosidad, diseñamos un protocolo de tratamiento en el salón y una rutina de cuidado adaptada a tus necesidades reales.</p>
+    </aside>
     <div id="lista"></div>
   </section>
 
@@ -84,7 +94,12 @@ const $ = s => document.querySelector(s);
 const cliente = JSON.parse(sessionStorage.getItem('cliente') || 'null');
 if (!cliente) location.replace('index.html');
 
-const GRUPOS = { express: 'Express y mantenimiento', tintura: 'Con tintura', decoloracion: 'Con decoloración' };
+const GRUPOS = { express: '', tintura: 'Con tintura', decoloracion: 'Con decoloración' };
+const NOTAS = {
+  express: { antes: 'Todos los tratamientos incluyen brushing o secado con difusor.', despues: 'Contratando cualquiera de estos servicios (menos los que ya incluyen corte), el corte te queda al 50%.' },
+  tintura: { antes: 'Todos los servicios de color e iluminación incluyen lavado Kérastase y brushing. Precios base sujetos a evaluación según el largo y el volumen.' },
+  decoloracion: { despues: 'Contratando cualquier servicio de color o decoloración, el Ritual Kérastase te queda al 50%.' }
+};
 const DIAS_ADELANTE = 28;
 let SERV = [], HOR = [], CUP = {};
 let S = null, DUR = 0, FECHA = null, SLOT = null;
@@ -133,7 +148,9 @@ function dibujarServicios() {
   Object.keys(GRUPOS).forEach(cat => {
     const items = SERV.filter(s => s.categoria === cat);
     if (!items.length) return;
-    const h = document.createElement('p'); h.className = 'grupo'; h.textContent = GRUPOS[cat]; cont.appendChild(h);
+    if (GRUPOS[cat]) { const h = document.createElement('p'); h.className = 'grupo'; h.textContent = GRUPOS[cat]; cont.appendChild(h); }
+    const nota = (t) => { const n = document.createElement('p'); n.className = 'nota-grupo'; n.textContent = t; cont.appendChild(n); };
+    if (NOTAS[cat] && NOTAS[cat].antes) nota(NOTAS[cat].antes);
     items.forEach(s => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'opcion';
       const n = document.createElement('strong'); n.style.fontWeight = 500; n.textContent = s.nombre;
@@ -144,7 +161,10 @@ function dibujarServicios() {
       b.onclick = () => elegirServicio(s);
       cont.appendChild(b);
     });
+    if (NOTAS[cat] && NOTAS[cat].despues) nota(NOTAS[cat].despues);
   });
+  const ps = document.createElement('p'); ps.className = 'grupo'; ps.textContent = 'Peinado social'; cont.appendChild(ps);
+  const pn = document.createElement('p'); pn.className = 'nota-grupo'; pn.textContent = 'Desde $65.000. Consultá en el salón o por WhatsApp.'; cont.appendChild(pn);
 }
 
 function elegirServicio(s) {
