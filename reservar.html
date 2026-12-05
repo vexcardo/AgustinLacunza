@@ -28,6 +28,7 @@
 .kscan .etq{display:inline-block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#7d6a4d;border:1px solid var(--champagne);border-radius:99px;padding:2px 10px;margin-bottom:10px}
 .kscan h2{font-weight:500;font-size:1.1rem;line-height:1.3;margin-bottom:8px}
 .kscan p{font-size:.92rem;color:var(--gris)}
+.promo{display:inline-block;margin-top:8px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#7d6a4d;border:1px solid var(--champagne);border-radius:99px;padding:2px 10px}
 .nota-grupo{font-size:.88rem;color:var(--gris);margin:-4px 0 12px}
 .dia:focus-visible,.hora:focus-visible{outline:2px solid var(--champagne);outline-offset:3px}
 </style>
@@ -88,7 +89,7 @@
 <script src="config.js"></script>
 <script>
 // Completá con el WhatsApp del salón (código de país, sin + ni espacios, ej: 5493772123456). Vacío = no se muestra el botón.
-const WHATSAPP = '';
+const WHATSAPP = '5491128751300';
 
 const $ = s => document.querySelector(s);
 const cliente = JSON.parse(sessionStorage.getItem('cliente') || 'null');
@@ -96,11 +97,15 @@ if (!cliente) location.replace('index.html');
 
 const GRUPOS = { express: '', tintura: 'Con tintura', decoloracion: 'Con decoloración' };
 const NOTAS = {
-  express: { antes: 'Todos los tratamientos incluyen brushing o secado con difusor.', despues: 'Contratando cualquiera de estos servicios (menos los que ya incluyen corte), el corte te queda al 50%.' },
+  express: { antes: 'Todos los tratamientos incluyen brushing o secado con difusor.' },
   tintura: { antes: 'Todos los servicios de color e iluminación incluyen lavado Kérastase y brushing. Precios base sujetos a evaluación según el largo y el volumen.' },
   decoloracion: { despues: 'Contratando cualquier servicio de color o decoloración, el Ritual Kérastase te queda al 50%.' }
 };
 const DIAS_ADELANTE = 28;
+// Servicios que dan el corte al 50% (se reconocen por el comienzo del nombre)
+const CORTE_50 = ['lavado loreal', 'lavado kerastase', 'fusio-dose', 'ritual kerastase completo'];
+const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '').toLowerCase().trim();
+const corte50 = nombre => CORTE_50.some(x => norm(nombre).startsWith(x));
 let SERV = [], HOR = [], CUP = {};
 let S = null, DUR = 0, FECHA = null, SLOT = null;
 
@@ -155,9 +160,9 @@ function dibujarServicios() {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'opcion';
       const n = document.createElement('strong'); n.style.fontWeight = 500; n.textContent = s.nombre;
       const d = document.createElement('span'); d.className = 'det';
-      const sn = sena(s);
-      d.textContent = durTxt(duracion(s)) + ' · ' + (s.precio ? plata(s.precio) : 'Precio a confirmar') + (sn ? ' · Seña ' + plata(sn) : '');
+      d.textContent = durTxt(duracion(s)) + ' · ' + (s.precio ? plata(s.precio) : 'Precio a confirmar');
       b.append(n, d);
+      if (corte50(s.nombre)) { const pr = document.createElement('span'); pr.className = 'promo'; pr.textContent = 'Corte al 50%'; b.append(document.createElement('br'), pr); }
       b.onclick = () => elegirServicio(s);
       cont.appendChild(b);
     });
@@ -165,6 +170,11 @@ function dibujarServicios() {
   });
   const ps = document.createElement('p'); ps.className = 'grupo'; ps.textContent = 'Peinado social'; cont.appendChild(ps);
   const pn = document.createElement('p'); pn.className = 'nota-grupo'; pn.textContent = 'Desde $65.000. Consultá en el salón o por WhatsApp.'; cont.appendChild(pn);
+  if (WHATSAPP) {
+    const wb = document.createElement('a'); wb.className = 'btn btn-contorno'; wb.target = '_blank'; wb.rel = 'noopener';
+    wb.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola, quiero consultar por un peinado social.');
+    wb.textContent = 'Consultar por WhatsApp'; cont.appendChild(wb);
+  }
 }
 
 function elegirServicio(s) {
@@ -234,7 +244,7 @@ function datosResumen(d) {
     ['Día', d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })],
     ['Horario', hhmm(SLOT.t) + ' a ' + hhmm(SLOT.fin) + ' (estimado)'],
     ['Precio', S.precio ? plata(S.precio) : 'A confirmar'],
-    ['Seña', sn ? plata(sn) : 'A confirmar']
+    ['Seña' + (S.sena_tipo === 'porcentaje' ? ' (' + Number(S.sena_valor) + '%)' : ''), sn ? plata(sn) : 'A confirmar']
   ];
 }
 let DIA = null;
