@@ -107,7 +107,7 @@
     </div>
 
     <div id="tab-cupos" hidden>
-      <p class="det" style="margin-bottom:14px">Vacío significa sin límite. Los horarios límite son el primer y el último inicio permitido para cada categoría.</p>
+      <p class="det" style="margin-bottom:14px">Cada fila es un horario de inicio y cuántos turnos pueden empezar a esa hora. Si un horario no está en la lista, no se ofrece a las clientas.</p>
       <div id="c-lista"></div>
     </div>
   </section>
@@ -173,8 +173,9 @@ function tarjeta(t) {
   a.append(el('div', 't-hora', hora(t.inicio) + ' a ' + hora(t.fin)));
   const m = el('div'); a.append(m);
   const l1 = el('div'); l1.append(el('strong', null, c.nombre || 'Sin nombre'), el('span', 'badge', t.estado)); m.append(l1);
-  m.append(el('div', 'det', (s.nombre || '') + ' · Cel. ' + (c.celular || '—')));
-  m.append(el('div', 'det', 'Seña ' + plata(t.sena_monto) + ' · ' + (t.sena_pagada ? 'pagada' : 'pendiente')));
+  const nombres = Array.isArray(t.items) && t.items.length ? t.items.map(i => i.nombre).join(' + ') : (s.nombre || '');
+  m.append(el('div', 'det', nombres + ' · Cel. ' + (c.celular || '—')));
+  m.append(el('div', 'det', (t.total ? 'Total ' + plata(t.total) + ' · ' : '') + 'Seña ' + plata(t.sena_monto) + ' · ' + (t.sena_pagada ? 'pagada' : 'pendiente')));
   const acc = el('div', 't-acc'); m.append(acc);
   const box = el('div', 'diag-box'); box.hidden = true; m.append(box);
   const act = (txt, cambios, conf) => {
@@ -223,13 +224,13 @@ async function cargarServicios() {
   window.SERV_MAX = data.reduce((m, s) => Math.max(m, s.orden), 0);
   data.forEach(s => {
     const card = el('div', 'card'), g = el('div', 'grid');
-    const f = { nombre: txt(s.nombre), categoria: sel(CATS, s.categoria), dmin: num(s.duracion_min, 30), dmax: num(s.duracion_max, 30), precio: num(s.precio, 1000), stipo: sel([['porcentaje', 'Porcentaje'], ['fijo', 'Monto fijo']], s.sena_tipo), sval: num(s.sena_valor, 1) };
+    const f = { nombre: txt(s.nombre), descripcion: txt(s.descripcion), categoria: sel(CATS, s.categoria), dmin: num(s.duracion_min, 30), dmax: num(s.duracion_max, 30), precio: num(s.precio, 1000), stipo: sel([['porcentaje', 'Porcentaje'], ['fijo', 'Monto fijo']], s.sena_tipo), sval: num(s.sena_valor, 1) };
     const act = el('input'); act.type = 'checkbox'; act.checked = s.activo;
-    g.append(campo('Nombre', f.nombre), campo('Categoría', f.categoria), campo('Duración mín. (min)', f.dmin), campo('Duración máx. (min)', f.dmax), campo('Precio ($)', f.precio), campo('Tipo de seña', f.stipo), campo('Valor de seña', f.sval), campo('Activo', act, 'chk'));
+    g.append(campo('Nombre', f.nombre), campo('Descripción (opcional)', f.descripcion), campo('Categoría', f.categoria), campo('Duración mín. (min)', f.dmin), campo('Duración máx. (min)', f.dmax), campo('Precio ($)', f.precio), campo('Tipo de seña', f.stipo), campo('Valor de seña', f.sval), campo('Activo', act, 'chk'));
     const b = el('button', 'btn btn-solido btn-sm', 'Guardar'); b.type = 'button'; b.style.marginTop = '12px';
     b.onclick = async () => {
       if (!f.nombre.value.trim() || !(nulo(f.dmin) > 0)) { alert('Completa el nombre y la duración mínima.'); return; }
-      const { error } = await db.from('servicios').update({ nombre: f.nombre.value.trim(), categoria: f.categoria.value, duracion_min: nulo(f.dmin), duracion_max: nulo(f.dmax), precio: nulo(f.precio), sena_tipo: f.stipo.value, sena_valor: nulo(f.sval) ?? 0, activo: act.checked }).eq('id', s.id);
+      const { error } = await db.from('servicios').update({ nombre: f.nombre.value.trim(), descripcion: f.descripcion.value.trim() || null, categoria: f.categoria.value, duracion_min: nulo(f.dmin), duracion_max: nulo(f.dmax), precio: nulo(f.precio), sena_tipo: f.stipo.value, sena_valor: nulo(f.sval) ?? 0, activo: act.checked }).eq('id', s.id);
       b.textContent = error ? 'Error, reintenta' : 'Guardado'; setTimeout(() => b.textContent = 'Guardar', 1800);
     };
     card.append(g, b); lista.append(card);
@@ -243,21 +244,42 @@ $('#s-nuevo').onclick = async () => {
 /* ---------- cupos ---------- */
 async function cargarCupos() {
   const lista = $('#c-lista'); lista.textContent = 'Cargando…';
-  const { data, error } = await db.from('cupos').select('*');
+  const { data, error } = await db.from('cupos_horario').select('*').order('hora_inicio');
   lista.textContent = '';
   if (error) { lista.append(el('p', 'vacio', 'No pudimos cargar los cupos.')); return; }
   CATS.forEach(([k, nombre]) => {
-    const c = data.find(x => x.categoria === k) || {};
     const card = el('div', 'card'); card.append(el('strong', null, nombre));
-    const g = el('div', 'grid'); g.style.marginTop = '10px';
-    const f = { m: num(c.cupo_manana), t: num(c.cupo_tarde), p: hm(c.primer_horario), u: hm(c.ultimo_horario) };
-    g.append(campo('Cupo por mañana', f.m), campo('Cupo por tarde', f.t), campo('Primer horario', f.p), campo('Último horario', f.u));
-    const b = el('button', 'btn btn-solido btn-sm', 'Guardar'); b.type = 'button'; b.style.marginTop = '12px';
-    b.onclick = async () => {
-      const { error } = await db.from('cupos').update({ cupo_manana: nulo(f.m), cupo_tarde: nulo(f.t), primer_horario: f.p.value || null, ultimo_horario: f.u.value || null }).eq('categoria', k);
-      b.textContent = error ? 'Error, reintenta' : 'Guardado'; setTimeout(() => b.textContent = 'Guardar', 1800);
+    const filas = el('div'); filas.style.marginTop = '10px'; card.append(filas);
+    const delCat = data.filter(x => x.categoria === k);
+    if (!delCat.length) filas.append(el('p', 'det', 'Sin horarios: este servicio no se puede reservar.'));
+    delCat.forEach(r => {
+      const g = el('div', 'grid'); g.style.cssText = 'align-items:end;margin-bottom:8px';
+      const c = num(r.cupo);
+      const bg = el('button', 'btn btn-solido btn-sm', 'Guardar'); bg.type = 'button';
+      const bq = el('button', 'btn btn-contorno btn-sm', 'Quitar'); bq.type = 'button';
+      const hh = r.hora_inicio.slice(0, 5);
+      g.append(el('div', 't-hora', hh + ' hs'), campo('Turnos', c), bg, bq);
+      bg.onclick = async () => {
+        const { error } = await db.from('cupos_horario').update({ cupo: nulo(c) ?? 0 }).eq('categoria', k).eq('hora_inicio', r.hora_inicio);
+        bg.textContent = error ? 'Error, reintenta' : 'Guardado'; setTimeout(() => bg.textContent = 'Guardar', 1800);
+      };
+      bq.onclick = async () => {
+        if (!confirm('Quitar el horario de las ' + hh + '?')) return;
+        const { error } = await db.from('cupos_horario').delete().eq('categoria', k).eq('hora_inicio', r.hora_inicio);
+        if (error) alert('No se pudo quitar el horario.'); else cargarCupos();
+      };
+      filas.append(g);
+    });
+    const ga = el('div', 'grid'); ga.style.cssText = 'align-items:end;margin-top:12px';
+    const nh = hm(''), nc = num(1);
+    const ba = el('button', 'btn btn-contorno btn-sm', 'Agregar horario'); ba.type = 'button';
+    ga.append(campo('Nuevo horario', nh), campo('Turnos', nc), ba);
+    ba.onclick = async () => {
+      if (!nh.value) { alert('Elegí la hora de inicio.'); return; }
+      const { error } = await db.from('cupos_horario').upsert({ categoria: k, hora_inicio: nh.value + ':00', cupo: nulo(nc) ?? 0 }, { onConflict: 'categoria,hora_inicio' });
+      if (error) alert('No se pudo agregar el horario.'); else cargarCupos();
     };
-    card.append(g, b); lista.append(card);
+    card.append(ga); lista.append(card);
   });
 }
 
@@ -323,8 +345,8 @@ async function detalleClienta(c, det) {
   t.data.forEach(x => {
     const f = el('div', 'k-hist');
     f.append(el('span', 't-hora', fechaLarga(x.inicio)));
-    const m = el('div'); const l1 = el('div'); l1.append(el('strong', null, (x.servicios && x.servicios.nombre) || 'Servicio'), el('span', 'badge', x.estado)); m.append(l1);
-    m.append(el('div', 'det', hora(x.inicio) + ' a ' + hora(x.fin) + ' · Seña ' + plata(x.sena_monto) + ' · ' + (x.sena_pagada ? 'pagada' : 'pendiente')));
+    const m = el('div'); const l1 = el('div'); l1.append(el('strong', null, (Array.isArray(x.items) && x.items.length ? x.items.map(i => i.nombre).join(' + ') : (x.servicios && x.servicios.nombre)) || 'Servicio'), el('span', 'badge', x.estado)); m.append(l1);
+    m.append(el('div', 'det', hora(x.inicio) + ' a ' + hora(x.fin) + (x.total ? ' · Total ' + plata(x.total) : '') + ' · Seña ' + plata(x.sena_monto) + ' · ' + (x.sena_pagada ? 'pagada' : 'pendiente')));
     f.append(m); det.append(f);
   });
 }
