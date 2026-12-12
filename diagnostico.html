@@ -6,7 +6,7 @@
 <title>Diagnóstico capilar | Agustín Laurenza</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;1,300&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -35,7 +35,7 @@
   <section class="pantalla" id="p-guardando" hidden><h1>Guardando tus respuestas…</h1></section>
 
   <section class="pantalla" id="p-fin" hidden>
-    <p class="firma-chica" id="fin-nombre"></p>
+    <p class="firma-suave" id="fin-nombre"></p>
     <h1>Gracias por tus respuestas</h1>
     <p class="intro">Con esto ya podemos preparar tu servicio. En el salón se revisa tu cabello antes de empezar y, si hace falta, se conversan otras opciones: la salud de tu cabello y de tu cuero cabelludo va primero.</p>
     <a class="btn btn-solido" href="reservar.html">Elegir mi turno</a>
@@ -63,7 +63,7 @@ const PREGUNTAS = [
   { k:'caida', t:'Cuando te cepillas, ¿notas que se te cae el cabello?', o:['Sí','No'] },
   { k:'puntas', t:'¿Cómo están tus puntas?', o:['Las veo saludables','Las veo abiertas','Las veo ásperas'] },
   { k:'cuero_cabelludo', t:'¿Cómo describirías tu cuero cabelludo?', o:['Saludable','Con picor','Con descamación o caspa','Algo seco o tenso','Graso'] },
-  { k:'preocupacion', t:'¿Cuál es tu principal preocupación?', o:['Caída del cabello','Mantenimiento del color o decoloración','Sensibilidad del cuero cabelludo','Cabello dañado, apagado o desvitalizado'] },
+  { k:'preocupacion', t:'¿Cuál es tu principal preocupación?', o:['Caída del cabello','Mantenimiento del color o decoloración','Sensibilidad del cuero cabelludo','Cabello dañado, apagado o desvitalizado'] }
 ];
 let resp = {}, i = 0, cliente = {};
 const vis = () => PREGUNTAS.filter(p => !p.si || p.si(resp));
