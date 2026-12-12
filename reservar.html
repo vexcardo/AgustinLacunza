@@ -189,7 +189,7 @@ async function iniciar() {
     ]);
     if (a.error || b.error || c.error) throw new Error('carga');
     SERV = a.data; HOR = b.data; c.data.forEach(x => (CH[x.categoria] = CH[x.categoria] || []).push(x));
-    $('#saludo').textContent = 'Hola ' + cliente.nombre.split(' ')[0];
+    $('#saludo').textContent = 'Hola, ' + cliente.nombre.split(' ')[0];
     dibujarServicios();
     mostrar('p-servicios');
   } catch (e) { error('No pudimos cargar los servicios. Revisa tu conexión y vuelve a intentar.'); }
