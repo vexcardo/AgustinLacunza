@@ -189,7 +189,7 @@ async function iniciar() {
     ]);
     if (a.error || b.error || c.error) throw new Error('carga');
     SERV = a.data; HOR = b.data; c.data.forEach(x => (CH[x.categoria] = CH[x.categoria] || []).push(x));
-    $('#saludo').textContent = 'Hola, ' + cliente.nombre.split(' ')[0];
+    $('#saludo').textContent = 'Hola ' + cliente.nombre.split(' ')[0];
     dibujarServicios();
     mostrar('p-servicios');
   } catch (e) { error('No pudimos cargar los servicios. Revisa tu conexión y vuelve a intentar.'); }
@@ -240,7 +240,7 @@ function alternar(x) {
   let aviso = '';
   // Criterio de estilista: el color ya incluye lavado Kérastase y brushing, así que no se suma un lavado simple.
   if (SEL.color && SEL.express && esLavadoSimple(SEL.express)) {
-    SEL.express = null; aviso = 'Quitamos el lavado: ya está incluido en tu color.';
+    SEL.express = null;   // se quita sin avisar: el lavado ya viene incluido en el color
   }
   pintarCarrito(aviso);
 }
