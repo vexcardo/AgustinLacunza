@@ -31,7 +31,7 @@
       <p class="msg" id="msg" role="alert"></p>
     </form>
     <a class="btn btn-contorno" href="diagnostico.html">Es mi primera vez</a>
-    <p class="nota">Te hacemos 10 preguntas sobre tu cabello para preparar tu servicio.</p>
+    <p class="nota">Te hacemos hasta 10 preguntas sobre tu cabello para preparar tu servicio.</p>
   </div>
 </main>
 
@@ -60,6 +60,7 @@ $('#f-habitual').onsubmit = async e => {
     return;
   }
   sessionStorage.setItem('cliente', JSON.stringify({ id: data[0].id, nombre: data[0].nombre }));
+  sessionStorage.removeItem('nueva');
   location.href = 'reservar.html';
 };
 </script>

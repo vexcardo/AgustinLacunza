@@ -112,6 +112,7 @@ async function guardar() {
     if (b.error) throw b.error;
     sessionStorage.setItem('cliente', JSON.stringify({ id, nombre: cliente.nombre }));
     sessionStorage.setItem('largo', respuestas.largo || '');
+    sessionStorage.setItem('nueva', '1');
     $('#fin-nombre').textContent = cliente.nombre.split(' ')[0];
     mostrar('p-fin');
   } catch (err) {

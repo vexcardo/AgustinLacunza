@@ -6,7 +6,7 @@
 <title>Reservar turno | Agustín Laurenza</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;1,300&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;1,300;1,600&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <style>
 .grupo{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);margin:22px 0 10px}
@@ -24,15 +24,29 @@
 .resumen span:first-child{color:var(--gris)}
 .resumen span:last-child{text-align:right}
 .aviso{font-size:.88rem;color:var(--gris);margin-bottom:20px}
-.kscan{background:var(--blanco);border:1px solid var(--champagne);border-radius:10px;padding:18px 18px 16px;margin:6px 0 8px;box-shadow:inset 4px 0 0 var(--champagne)}
-.kscan .etq{display:inline-block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#7d6a4d;border:1px solid var(--champagne);border-radius:99px;padding:2px 10px;margin-bottom:10px}
-.kscan h2{font-weight:500;font-size:1.1rem;line-height:1.3;margin-bottom:8px}
-.kscan p{font-size:.92rem;color:var(--gris)}
+.kscan{background:var(--blanco);border:1px solid var(--champagne);border-radius:10px;padding:14px 16px;margin:6px 0 10px;box-shadow:inset 4px 0 0 var(--champagne)}
+.kscan.sel{border-color:var(--carbon)}
+.kscan .ks-cab{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-bottom:6px}
+.kscan .etq{display:inline-block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#7d6a4d;border:1px solid var(--champagne);border-radius:99px;padding:2px 10px}
+.kscan h2{font-weight:500;font-size:1.02rem;line-height:1.3;margin:0}
+.kscan .ks-desc{font-size:.9rem;color:var(--gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kscan .ks-desc.abierto{white-space:normal;overflow:visible}
+.kscan .ks-pie{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}
+.ks-add{flex:0 0 auto;padding:8px 16px;border:1px solid var(--carbon);border-radius:999px;background:transparent;color:var(--carbon);font:inherit;font-size:.9rem;font-weight:500;cursor:pointer}
+.ks-add[aria-pressed="true"]{background:var(--carbon);color:var(--blanco)}
+.ks-add:focus-visible{outline:2px solid var(--champagne);outline-offset:3px}
+.saludo{font-family:'Jost',system-ui,sans-serif;font-style:italic;font-weight:600;font-size:2.15rem;line-height:1.15;color:var(--carbon);margin:0 0 2px}
+#p-servicios h1{font-size:1.25rem;margin:10px 0 6px}
 .politica{background:var(--blanco);border:1px solid var(--linea);border-radius:10px;padding:14px 16px;margin:0 0 16px;font-size:.88rem;color:var(--gris)}
 .politica .pol-tit{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
 .politica p+p{margin-top:8px}
 .politica strong{font-weight:500;color:var(--carbon)}
 .politica .pol-pie{margin-top:10px;font-size:.82rem}
+.pasos{background:var(--blanco);border:1px solid var(--champagne);border-radius:10px;padding:16px 18px 14px;margin:0 0 14px;box-shadow:inset 4px 0 0 var(--champagne)}
+.pasos .pol-tit{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);margin-bottom:8px}
+.pasos ol{padding-left:20px;margin:0 0 8px}
+.pasos li{margin-bottom:4px}
+.pasos .pie{font-size:.86rem;color:var(--gris)}
 .caja-info{cursor:default}
 .caja-info:hover{border-color:var(--linea)}
 
@@ -41,7 +55,7 @@
 #p-servicios{padding-bottom:8px}
 .menu{display:grid;grid-template-columns:1fr;gap:8px 44px;margin-top:22px}
 @media(min-width:820px){.menu{grid-template-columns:1fr 1fr}}
-.col h2{font-weight:500;font-size:1.3rem;line-height:1.25;margin-bottom:4px}
+.col h2{font-weight:500;font-size:1.12rem;line-height:1.25;margin-bottom:4px}
 .nota-col{font-size:.88rem;color:var(--gris);font-style:italic;margin-bottom:14px}
 .item{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;text-align:left;padding:14px 16px;margin-bottom:10px;font:inherit;color:var(--carbon);background:var(--blanco);border:1px solid var(--linea);border-radius:10px;cursor:pointer;transition:border-color .15s,background .15s}
 .item:hover{border-color:var(--carbon)}
@@ -54,7 +68,10 @@
 .item.sel .precio{background:var(--carbon);color:var(--blanco);border-color:var(--carbon)}
 .item:disabled{opacity:.5;cursor:default}
 .item:disabled:hover{border-color:var(--linea)}
-.pastilla{display:inline-block;margin:2px 0 18px;padding:9px 18px;border:1px solid var(--champagne);border-radius:999px;background:var(--blanco);font-size:.9rem;font-weight:500;color:#5f5238}
+.pastilla{display:inline-block;margin:2px 0 18px;padding:9px 18px;border:1px solid var(--champagne);border-radius:999px;background:var(--blanco);font:inherit;font-size:.9rem;font-weight:500;color:#5f5238;cursor:pointer}
+.pastilla:hover{border-color:var(--carbon)}
+.pastilla:focus-visible{outline:2px solid var(--champagne);outline-offset:3px}
+.pastilla[aria-pressed="true"]{background:var(--carbon);color:var(--blanco);border-color:var(--carbon)}
 .carrito{position:sticky;bottom:0;z-index:5;margin:22px -24px 0;padding:14px 24px calc(14px + env(safe-area-inset-bottom,0px));background:var(--perla);border-top:1px solid var(--linea);box-shadow:0 -8px 18px rgba(51,51,51,.06)}
 .car-in{max-width:460px;margin:0 auto}
 .car-vacio{text-align:center;color:var(--gris);font-size:.92rem;margin-bottom:10px}
@@ -78,29 +95,34 @@
 
   <section class="pantalla" id="p-cargando"><h1>Cargando…</h1></section>
 
+
+  <div class="kscan" id="kscan" hidden>
+    <div class="ks-cab"><span class="etq">Sin cargo</span><h2 id="ks-tit">Diagnóstico capilar con K-Scan de Kérastase</h2></div>
+    <p class="ks-desc" id="ks-desc">Con una cámara de alta definición, que combina tecnología de triple luz e IA para determinar niveles de hidratación, oleosidad, sensibilidad, densidad y porosidad, diseñamos un protocolo de tratamiento en el salón y una rutina de cuidado adaptada a tus necesidades reales.</p>
+    <div class="ks-pie">
+      <button class="link" id="ks-mas" type="button" aria-expanded="false" aria-controls="ks-desc">Ver más</button>
+      <button class="ks-add" id="ks-add" type="button" aria-pressed="false">Agregar al carrito</button>
+    </div>
+  </div>
   <section class="pantalla" id="p-servicios" hidden>
-    <p class="firma-suave" id="saludo"></p>
+    <p class="saludo" id="saludo"></p>
     <h1>Elige tus servicios</h1>
     <p class="intro" style="margin-bottom:16px">Podés elegir uno o más. Tu selección y el total van apareciendo abajo.</p>
-    <aside class="kscan" aria-labelledby="ks-tit">
-      <span class="etq">Sin cargo</span>
-      <h2 id="ks-tit">Diagnóstico capilar con K-Scan de Kérastase</h2>
-      <p>Con una cámara de alta definición, que combina tecnología de triple luz e IA para determinar niveles de hidratación, oleosidad, sensibilidad, densidad y porosidad, diseñamos un protocolo de tratamiento en el salón y una rutina de cuidado adaptada a tus necesidades reales.</p>
-    </aside>
+    <div id="ks-top"></div>
     <div class="menu">
       <div class="col">
         <h2>Servicios express</h2>
         <p class="nota-col">Los siguientes tratamientos finalizan con brushing.</p>
         <div id="col-express"></div>
-        <span class="pastilla">+ K-Scan de Kérastase sin cargo</span>
       </div>
       <div class="col">
         <h2>Color e iluminación</h2>
         <p class="nota-col">Los siguientes tratamientos finalizan con lavado Kérastase y brushing. Precios base sujetos a evaluación según el largo y el volumen.</p>
         <div id="col-color"></div>
-        <span class="pastilla">+ Ritual Kérastase 50% de descuento</span>
+        <button type="button" class="pastilla" id="p-ritual" aria-pressed="false">+ Ritual Kérastase 50% de descuento</button>
       </div>
     </div>
+    <div id="ks-fin"></div>
     <div id="peinado"></div>
     <div class="carrito" id="carrito"><div class="car-in">
       <p class="car-vacio" id="car-vacio">Elegí al menos un servicio para continuar.</p>
@@ -133,23 +155,30 @@
       <p><strong>Con menos de 4 horas de anticipación, o si no se presenta al turno:</strong> la seña no se devuelve.</p>
       <p class="pol-pie">Al reservar se aceptan estas condiciones.</p>
     </div>
-    <p class="aviso">Tu turno queda reservado como pendiente y se confirma al abonar la seña. La duración es estimada.</p>
+    <p class="aviso">Tu turno queda reservado como pendiente y se confirma al abonar la seña.</p>
     <button class="btn btn-solido" id="reservar" type="button">Reservar turno</button>
     <p class="msg" id="msg-conf" role="alert"></p>
   </section>
 
   <section class="pantalla" id="p-listo" hidden>
     <p class="firma-suave">Gracias</p>
-    <h1>Tu turno quedó reservado</h1>
+    <h1>Falta un paso para confirmar tu turno</h1>
+    <div class="pasos">
+      <p class="pol-tit">Para confirmar tu turno</p>
+      <ol>
+        <li id="paso-sena"></li>
+        <li>Envía el comprobante por WhatsApp.</li>
+      </ol>
+      <p class="pie">Tu turno queda confirmado cuando el salón recibe el comprobante y te da el OK.</p>
+    </div>
+    <a class="btn btn-solido" id="wsp" href="#" hidden>Enviar comprobante por WhatsApp</a>
     <div class="resumen" id="resumen-final"></div>
     <div class="politica">
       <p class="pol-tit">Política de cancelación</p>
       <p><strong>Hasta 4 horas antes del turno:</strong> si se cancela o reprograma, la seña se puede devolver o dejar como crédito.</p>
       <p><strong>Con menos de 4 horas de anticipación, o si no se presenta al turno:</strong> la seña no se devuelve.</p>
     </div>
-    <p class="aviso">Para confirmarlo, abona la seña indicada. Si necesitas cambiar algo, escribinos.</p>
-    <a class="btn btn-solido" id="wsp" href="#" hidden>Enviar mensaje por WhatsApp</a>
-    <a class="btn btn-contorno" href="index.html" style="margin-top:12px">Volver al inicio</a>
+    <a class="btn btn-contorno" href="index.html" style="margin-top:4px">Volver al inicio</a>
   </section>
 
   <section class="pantalla" id="p-error" hidden>
@@ -174,7 +203,7 @@ const DIAS_ADELANTE = 28;
 const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '').toLowerCase().trim();
 let SERV = [], HOR = [], CH = {};   // CH: cupos por horario de inicio, por categoría
 let S = null, DUR = 0, FECHA = null, SLOT = null;
-let SEL = { express: null, color: null }, CARRITO = null, BOTONES = [], BUSQ = 0;
+let SEL = { express: null, color: null, kscan: false }, CARRITO = null, BOTONES = [], BUSQ = 0;
 
 const mostrar = id => { document.querySelectorAll('.pantalla').forEach(e => e.hidden = e.id !== id); window.scrollTo(0, 0); };
 const mins = s => { const [h, m] = s.split(':'); return +h * 60 + +m; };
@@ -218,7 +247,8 @@ const esLavadoSimple = x => /^lavado (loreal|kerastase)/.test(norm(x.nombre));
 const tieneRitual = x => /ritual/.test(norm(x.nombre));
 
 function dibujarServicios() {
-  SEL = { express: null, color: null };
+  SEL = { express: null, color: null, kscan: false };
+  colocarKscan();
   const llenar = (id, lista) => {
     const cont = $(id); cont.innerHTML = '';
     lista.forEach(x => {
@@ -271,10 +301,21 @@ function calcularCarrito() {
     desc = r ? Math.round(Number(r.precio) / 2) : 0;
   }
   const total = bruto - desc;
-  return { items, sinPrecio, bruto, desc, total, dur: items.reduce((a, x) => a + duracion(x), 0), principal: SEL.color || SEL.express };
+  return { items, kscan: SEL.kscan, sinPrecio, bruto, desc, total, dur: items.reduce((a, x) => a + duracion(x), 0), principal: SEL.color || SEL.express };
 }
 // Orden en que se hacen los servicios
-const secuencia = c => ['K-Scan'].concat(c.items.map(x => x.nombre), ['Brushing']).join(' → ');
+const secuencia = c => (c.kscan ? ['K-Scan'] : []).concat(c.items.map(x => x.nombre), ['Brushing']).join(' → ');
+const nombresCarrito = c => (c.kscan ? ['K-Scan de Kérastase (sin cargo)'] : []).concat(c.items.map(x => x.nombre));
+
+// K-Scan: opcional para todas. Las clientas nuevas lo ven arriba; las que ya son clientas, al final de la lista.
+const esNueva = sessionStorage.getItem('nueva') === '1';
+function colocarKscan() {
+  const k = $('#kscan'); k.hidden = false;
+  $(esNueva ? '#ks-top' : '#ks-fin').appendChild(k);
+}
+$('#ks-mas').onclick = () => { const d = $('#ks-desc'), ab = d.classList.toggle('abierto'); $('#ks-mas').textContent = ab ? 'Ver menos' : 'Ver más'; $('#ks-mas').setAttribute('aria-expanded', String(ab)); };
+$('#ks-add').onclick = () => { SEL.kscan = !SEL.kscan; pintarCarrito(''); };
+$('#p-ritual').onclick = () => { const r = SERV.find(x => norm(x.nombre) === 'ritual kerastase'); if (r) alternar(r); };
 
 function pintarCarrito(aviso) {
   document.querySelectorAll('.item').forEach(b => {
@@ -288,12 +329,18 @@ function pintarCarrito(aviso) {
     else { d.textContent = x.descripcion || ''; d.hidden = !x.descripcion; }
   });
   const c = calcularCarrito();
+  $('#kscan').classList.toggle('sel', SEL.kscan);
+  $('#ks-add').setAttribute('aria-pressed', String(SEL.kscan)); $('#ks-add').textContent = SEL.kscan ? 'Agregado ✓' : 'Agregar al carrito';
+  const rit = SERV.find(x => norm(x.nombre) === 'ritual kerastase');
+  $('#p-ritual').setAttribute('aria-pressed', String(!!(rit && SEL.express && SEL.express.id === rit.id)));
+  $('#car-vacio').textContent = SEL.kscan ? 'K-Scan agregado. Elegí al menos un servicio para continuar.' : 'Elegí al menos un servicio para continuar.';
   $('#car-vacio').hidden = c.items.length > 0; $('#car-detalle').hidden = c.items.length === 0;
   $('#car-seguir').disabled = c.items.length === 0;
-  $('#car-av').textContent = aviso || '';
+  $('#car-av').textContent = aviso || (SEL.express && tieneRitual(SEL.express) && !SEL.color ? 'El 50% de descuento en el Ritual se aplica al sumar un servicio de color o iluminación.' : '');
   if (!c.items.length) return;
   const L = $('#car-lineas'); L.innerHTML = '';
   const linea = (a, b, cls) => { const d = document.createElement('div'); d.className = 'car-l' + (cls ? ' ' + cls : ''); const p = document.createElement('span'), q = document.createElement('span'); p.textContent = a; q.textContent = b; d.append(p, q); L.appendChild(d); };
+  if (c.kscan) linea('K-Scan de Kérastase', 'Sin cargo');
   c.items.forEach(x => linea(x.nombre, Number(x.precio) > 0 ? plata(x.precio) : 'A confirmar'));
   if (c.desc) linea('Ritual Kérastase al 50% con tu color', '−' + plata(c.desc), 'd');
   $('#car-total').textContent = c.sinPrecio ? 'A confirmar' : plata(c.total);
@@ -303,7 +350,7 @@ $('#car-seguir').onclick = () => { CARRITO = calcularCarrito(); if (CARRITO.item
 
 function irAFecha(c) {
   S = c.principal; DUR = c.dur; FECHA = null; SLOT = null;   // los cupos se toman del servicio principal (el más exigente)
-  $('#f-servicio').textContent = c.items.map(x => x.nombre).join(' + ');
+  $('#f-servicio').textContent = nombresCarrito(c).join(' + ');
   $('#f-dur').textContent = 'Duración estimada: ' + durTxt(DUR) + '. Elige el día y el horario.';
   $('#horas').innerHTML = ''; $('#f-titulo-dia').textContent = ''; $('#msg-fecha').textContent = '';
   const cont = $('#dias'); cont.innerHTML = ''; BOTONES = [];
@@ -371,10 +418,10 @@ async function elegirDia(d) {
 
 function datosResumen(d) {
   const c = CARRITO, sn = c.sinPrecio ? null : senaDe(c.total);
-  const f = [['Servicios', c.items.map(x => x.nombre).join('\n')]];
-  if (c.items.length > 1) f.push(['Orden', secuencia(c)]);
+  const f = [['Servicios', nombresCarrito(c).join('\n')]];
+  if (c.items.length + (c.kscan ? 1 : 0) > 1) f.push(['Orden', secuencia(c)]);
   f.push(['Día', d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })]);
-  f.push(['Horario', hhmm(SLOT.t) + ' a ' + hhmm(SLOT.fin) + ' (estimado)']);
+  f.push(['Horario', hhmm(SLOT.t)]);
   if (c.desc) { f.push(['Subtotal', plata(c.bruto)]); f.push(['Ritual al 50% con tu color', '−' + plata(c.desc)]); }
   f.push(['Precio', c.sinPrecio ? 'A confirmar' : plata(c.total)]);
   f.push(['Seña (' + SENA_PCT + '%)', sn ? plata(sn) : 'A confirmar']);
@@ -396,7 +443,7 @@ $('#reservar').onclick = async () => {
     cliente_id: cliente.id, servicio_id: S.id,
     inicio: new Date(ts(FECHA, SLOT.t)).toISOString(), fin: new Date(ts(FECHA, SLOT.fin)).toISOString(),
     estado: 'pendiente', sena_monto: CARRITO.sinPrecio ? null : senaDe(CARRITO.total),
-    items: CARRITO.items.map(x => ({ id: x.id, nombre: x.nombre, precio: Number(x.precio) || null })),
+    items: (CARRITO.kscan ? [{ id: null, nombre: 'K-Scan de Kérastase', precio: 0 }] : []).concat(CARRITO.items.map(x => ({ id: x.id, nombre: x.nombre, precio: Number(x.precio) || null }))),
     total: CARRITO.sinPrecio ? null : CARRITO.total
   });
   btn.disabled = false; btn.textContent = 'Reservar turno';
@@ -407,9 +454,11 @@ $('#reservar').onclick = async () => {
     return;
   }
   const r = $('#resumen-final'); r.innerHTML = ''; datosResumen(DIA).forEach(x => r.appendChild(fila(x[0], x[1])));
+  const snFinal = CARRITO.sinPrecio ? null : senaDe(CARRITO.total);
+  $('#paso-sena').textContent = snFinal ? 'Abona la seña de ' + plata(snFinal) + '.' : 'Consulta por WhatsApp el monto de la seña.';
   if (WHATSAPP) {
     const w = $('#wsp');
-    w.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola, soy ' + cliente.nombre + '. Reservé turno para ' + CARRITO.items.map(x => x.nombre).join(' + ') + ' el ' + DIA.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' a las ' + hhmm(SLOT.t) + '.');
+    w.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola, soy ' + cliente.nombre + '. Reservé turno para ' + nombresCarrito(CARRITO).join(' + ') + ' el ' + DIA.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' a las ' + hhmm(SLOT.t) + '.' + (snFinal ? ' Te envío el comprobante de la seña (' + plata(snFinal) + ').' : ' Te envío el comprobante de la seña.'));
     w.hidden = false;
   }
   mostrar('p-listo');
