@@ -78,9 +78,9 @@
     </header>
     <nav class="tabs" id="tabs">
       <button data-tab="turnos" class="act" type="button">Turnos</button>
-      <button data-tab="servicios" type="button">Servicios</button>
       <button data-tab="clientas" type="button">Clientas</button>
-      <button data-tab="cupos" type="button">Cupos</button>
+      <button data-tab="servicios" class="solo-config" type="button" hidden>Servicios</button>
+      <button data-tab="cupos" class="solo-config" type="button" hidden>Cupos</button>
     </nav>
 
     <div id="tab-turnos">
@@ -138,8 +138,12 @@ $('#salir').onclick = async () => { await db.auth.signOut(); mostrar('p-login');
 async function iniciar() { const { data } = await db.auth.getSession(); data.session ? entrar() : mostrar('p-login'); }
 function entrar() { mostrar('p-panel'); cargarTurnos(); }
 
+// Servicios y Cupos están ocultos por ahora. Para volver a mostrarlos, cambiar a true.
+const VER_CONFIG = false;
+document.querySelectorAll('.solo-config').forEach(b => b.hidden = !VER_CONFIG);
 $('#tabs').onclick = e => {
   const t = e.target.dataset.tab; if (!t) return;
+  if (!VER_CONFIG && (t === 'servicios' || t === 'cupos')) return;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('act', b === e.target));
   ['turnos', 'servicios', 'clientas', 'cupos'].forEach(x => $('#tab-' + x).hidden = x !== t);
   if (t === 'turnos') cargarTurnos(); if (t === 'servicios') cargarServicios(); if (t === 'clientas') cargarClientas(); if (t === 'cupos') cargarCupos();
@@ -188,9 +192,10 @@ function tarjeta(t) {
     acc.append(b);
   };
   const vivo = t.estado === 'pendiente' || t.estado === 'confirmado';
-  if (vivo && !t.sena_pagada) act('Seña pagada', { sena_pagada: true, estado: 'confirmado' });
-  if (vivo) act('Completado', { estado: 'completado' });
-  if (vivo) act('Cancelar', { estado: 'cancelado' }, 'Cancelar el turno de ' + (c.nombre || 'esta clienta') + '?');
+  const porAceptar = vivo && !t.sena_pagada;
+  if (porAceptar) act('Aceptar turno', { sena_pagada: true, estado: 'confirmado' });
+  if (vivo && !porAceptar) act('Completado', { estado: 'completado' });
+  if (vivo) act(porAceptar ? 'Rechazar' : 'Cancelar', { estado: 'cancelado' }, (porAceptar ? 'Rechazar' : 'Cancelar') + ' el turno de ' + (c.nombre || 'esta clienta') + '?');
   const d = el('button', 'btn btn-contorno btn-sm', 'Diagnóstico'); d.type = 'button';
   d.onclick = async () => {
     if (!box.hidden) { box.hidden = true; return; }
