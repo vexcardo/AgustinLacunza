@@ -46,6 +46,13 @@
 .pasos .pol-tit{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);margin-bottom:8px}
 .pasos ol{padding-left:20px;margin:0 0 8px}
 .pasos li{margin-bottom:4px}
+.banco{margin:8px 0 6px;padding:12px 14px;background:var(--perla);border:1px solid var(--linea);border-radius:8px;font-size:.9rem}
+.banco .fila-b{display:flex;justify-content:space-between;gap:14px;padding:2px 0}
+.banco .fila-b span:first-child{color:var(--gris)}
+.banco .fila-b span:last-child{text-align:right}
+.banco .cbu{font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;letter-spacing:.02em;word-break:break-all}
+.banco .copiar{display:block;width:100%;margin-top:10px;padding:9px 16px;border:1px solid var(--carbon);border-radius:999px;background:transparent;color:var(--carbon);font:inherit;font-size:.9rem;font-weight:500;cursor:pointer}
+.banco .copiar:focus-visible{outline:2px solid var(--champagne);outline-offset:3px}
 .pasos .pie{font-size:.86rem;color:var(--gris)}
 .caja-info{cursor:default}
 .caja-info:hover{border-color:var(--linea)}
@@ -193,6 +200,8 @@
 <script>
 // Completá con el WhatsApp del salón (código de país, sin + ni espacios, ej: 5493772123456). Vacío = no se muestra el botón.
 const WHATSAPP = '5491128751300';
+// Datos para transferir la seña (se muestran en la pantalla final)
+const BANCO = { titular: 'Diaz Cesar Augusto', cuit: '20-32062121-7', banco: 'Santander', cbu: '0720505788000035083586' };
 
 const $ = s => document.querySelector(s);
 const cliente = JSON.parse(sessionStorage.getItem('cliente') || 'null');
@@ -454,7 +463,8 @@ $('#reservar').onclick = async () => {
   }
   const r = $('#resumen-final'); r.innerHTML = ''; datosResumen(DIA).forEach(x => r.appendChild(fila(x[0], x[1])));
   const snFinal = CARRITO.sinPrecio ? null : senaDe(CARRITO.total);
-  $('#paso-sena').textContent = snFinal ? 'Abona la seña de ' + plata(snFinal) + '.' : 'Consulta por WhatsApp el monto de la seña.';
+  $('#paso-sena').textContent = snFinal ? 'Abona la seña de ' + plata(snFinal) + ' por transferencia:' : 'Consulta por WhatsApp el monto de la seña. Datos para transferir:';
+  mostrarBanco($('#paso-sena'));
   if (WHATSAPP) {
     const w = $('#wsp');
     w.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola, soy ' + cliente.nombre + '. Reservé turno para ' + nombresCarrito(CARRITO).join(' + ') + ' el ' + DIA.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' a las ' + hhmm(SLOT.t) + '.' + (snFinal ? ' Te envío el comprobante de la seña (' + plata(snFinal) + ').' : ' Te envío el comprobante de la seña.'));
@@ -462,6 +472,29 @@ $('#reservar').onclick = async () => {
   }
   mostrar('p-listo');
 };
+
+function mostrarBanco(li) {
+  const viejo = li.querySelector('.banco'); if (viejo) viejo.remove();
+  const box = document.createElement('div'); box.className = 'banco';
+  [['Titular', BANCO.titular], ['CUIT', BANCO.cuit], ['Banco', BANCO.banco], ['CBU', BANCO.cbu]].forEach(([k, v]) => {
+    const f = document.createElement('div'); f.className = 'fila-b';
+    const a = document.createElement('span'), b = document.createElement('span'); a.textContent = k; b.textContent = v;
+    if (k === 'CBU') b.className = 'cbu';
+    f.append(a, b); box.appendChild(f);
+  });
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'copiar'; btn.textContent = 'Copiar CBU';
+  btn.onclick = async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(BANCO.cbu); ok = true; }
+    catch (e) {
+      const t = document.createElement('textarea'); t.value = BANCO.cbu; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
+      try { ok = document.execCommand('copy'); } catch (e2) {} t.remove();
+    }
+    btn.textContent = ok ? '¡CBU copiado!' : 'No se pudo copiar, selecciónalo manualmente';
+    setTimeout(() => { btn.textContent = 'Copiar CBU'; }, 2500);
+  };
+  box.appendChild(btn); li.appendChild(box);
+}
 
 iniciar();
 </script>
