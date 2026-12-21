@@ -48,6 +48,11 @@
 .k-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:14px 16px;background:none;border:0;font:inherit;color:var(--carbon);text-align:left;cursor:pointer}
 .k-cab:focus-visible{outline:2px solid var(--champagne);outline-offset:-2px;border-radius:10px}
 .k-det{padding:0 16px 16px;border-top:1px solid var(--linea)}
+.k-elim{margin-top:18px;padding-top:14px;border-top:1px solid var(--linea)}
+.k-elim button{font:inherit;font-size:.9rem;padding:8px 16px;border:1px solid #8a2f2f;border-radius:999px;background:transparent;color:#8a2f2f;cursor:pointer}
+.k-elim button:hover{background:#8a2f2f;color:#fff}
+.k-elim button:focus-visible{outline:2px solid #8a2f2f;outline-offset:3px}
+.k-elim button:disabled{opacity:.5;cursor:default}
 .k-tit{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);margin:16px 0 8px}
 .k-hist{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--linea);font-size:.92rem}
 .k-hist:last-child{border-bottom:0}
@@ -343,8 +348,8 @@ async function detalleClienta(c, det) {
   }
 
   det.append(el('p', 'k-tit', 'Historial de turnos'));
-  if (t.error) { det.append(el('p', 'det', 'No pudimos cargar el historial.')); return; }
-  if (!t.data.length) { det.append(el('p', 'det', 'Todavía no tiene turnos.')); return; }
+  if (t.error) { det.append(el('p', 'det', 'No pudimos cargar el historial.')); botonEliminar(c, det); return; }
+  if (!t.data.length) { det.append(el('p', 'det', 'Todavía no tiene turnos.')); botonEliminar(c, det); return; }
   const hechos = t.data.filter(x => x.estado === 'completado').length, cancel = t.data.filter(x => x.estado === 'cancelado').length;
   det.append(el('p', 'det', t.data.length + ' turnos · ' + hechos + ' completados · ' + cancel + ' cancelados'));
   t.data.forEach(x => {
@@ -354,6 +359,29 @@ async function detalleClienta(c, det) {
     m.append(el('div', 'det', hora(x.inicio) + ' a ' + hora(x.fin) + (x.total ? ' · Total ' + plata(x.total) : '') + ' · Seña ' + plata(x.sena_monto) + ' · ' + (x.sena_pagada ? 'pagada' : 'pendiente')));
     f.append(m); det.append(f);
   });
+  botonEliminar(c, det);
+}
+
+/* ---------- eliminar clienta ---------- */
+function botonEliminar(c, det) {
+  const caja = el('div', 'k-elim'); const b = el('button', null, 'Eliminar clienta'); b.type = 'button';
+  b.onclick = () => eliminarClienta(c, b);
+  caja.append(b); det.append(caja);
+}
+async function eliminarClienta(c, btn) {
+  btn.disabled = true;
+  const { data: ts, error: e1 } = await db.from('turnos').select('id, estado, inicio').eq('cliente_id', c.id);
+  if (e1) { btn.disabled = false; alert('No pudimos revisar los turnos de esta clienta. Intentá de nuevo.'); return; }
+  const porVenir = ts.filter(x => (x.estado === 'pendiente' || x.estado === 'confirmado') && new Date(x.inicio).getTime() > Date.now()).length;
+  let msg = '¿Eliminar a ' + (c.nombre || 'esta clienta') + '?\n\nSe borrarán sus datos, su diagnóstico' +
+    (ts.length ? ' y su historial de ' + ts.length + (ts.length === 1 ? ' turno.' : ' turnos.') : '.');
+  if (porVenir) msg += '\n\nAtención: tiene ' + porVenir + (porVenir === 1 ? ' turno pendiente o confirmado por venir, que también se elimina.' : ' turnos pendientes o confirmados por venir, que también se eliminan.');
+  msg += '\n\nEsta acción no se puede deshacer.';
+  if (!confirm(msg)) { btn.disabled = false; return; }
+  const { error } = await db.rpc('eliminar_clienta', { p_cliente: c.id });
+  if (error) { btn.disabled = false; alert('No se pudo eliminar a la clienta. Avisale a quien administra el sistema.'); return; }
+  CLIENTAS = CLIENTAS.filter(x => x.id !== c.id);
+  dibujarClientas();
 }
 
 iniciar();
