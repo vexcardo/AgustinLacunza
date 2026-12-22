@@ -8,14 +8,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css">
 <style>
 .adm{max-width:860px;margin:0 auto;padding:28px 20px 64px}
 .login{max-width:380px;margin:6vh auto 0}
 .sello-mini{width:92px;height:92px;flex:none}
-.sello-mini .sello{width:300px;transform:scale(.3067);transform-origin:0 0}
+.sello-mini .logo-img{width:100%;height:100%;display:block}
 .sello-mini.grande{width:210px;height:210px;margin:0 auto 10px}
-.sello-mini.grande .sello{transform:scale(.7)}
 .cab .titulo{display:flex;align-items:center;gap:14px}
 .cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
 .cab .firma-chica{font-size:2.6rem}
@@ -63,7 +64,7 @@
 <main class="adm">
 
   <section id="p-login" class="login" hidden>
-    <div class="sello-mini grande"><div class="sello" role="img" aria-label="Agustín Laurenza, salón exclusivo"><span class="marca">AGUSTÍN</span><span class="firma">Laurenza</span><span class="tag">SALÓN EXCLUSIVO</span><hr></div></div>
+    <div class="sello-mini grande"><img class="logo-img" src="logo.png" width="300" height="300" alt="Agustín Laurenza, salón exclusivo"></div>
     <h1 style="text-align:center">Panel del salón</h1>
     <form id="f-login">
       <div class="campo"><label for="email">Email</label><input id="email" type="email" autocomplete="username"></div>
@@ -76,7 +77,7 @@
   <section id="p-panel" hidden>
     <header class="cab">
       <div class="titulo">
-        <div class="sello-mini"><div class="sello" role="img" aria-label="Agustín Laurenza, salón exclusivo"><span class="marca">AGUSTÍN</span><span class="firma">Laurenza</span><span class="tag">SALÓN EXCLUSIVO</span><hr></div></div>
+        <div class="sello-mini"><img class="logo-img" src="logo.png" width="300" height="300" alt="Agustín Laurenza, salón exclusivo"></div>
         <span class="det">Panel del salón</span>
       </div>
       <button class="link" id="salir" type="button">Cerrar sesión</button>
