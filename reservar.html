@@ -159,8 +159,8 @@
     <div class="resumen" id="resumen"></div>
     <div class="politica">
       <p class="pol-tit">Política de cancelación</p>
-      <p><strong>Hasta 4 horas antes del turno:</strong> si se cancela o reprograma, la seña se puede devolver o dejar como crédito.</p>
-      <p><strong>Con menos de 4 horas de anticipación, o si no se presenta al turno:</strong> la seña no se devuelve.</p>
+      <p><strong>Hasta 12 horas antes del turno:</strong> se puede reprogramar. Se elige entre dejar la seña como crédito o que se reembolse el dinero.</p>
+      <p><strong>Con menos de 12 horas de anticipación, o si no se presenta al turno:</strong> se pierde la seña.</p>
       <p class="pol-pie">Al reservar se aceptan estas condiciones.</p>
     </div>
     <p class="aviso">Tu turno queda reservado como pendiente y se confirma al abonar la seña.</p>
@@ -183,8 +183,8 @@
     <div class="resumen" id="resumen-final"></div>
     <div class="politica">
       <p class="pol-tit">Política de cancelación</p>
-      <p><strong>Hasta 4 horas antes del turno:</strong> si se cancela o reprograma, la seña se puede devolver o dejar como crédito.</p>
-      <p><strong>Con menos de 4 horas de anticipación, o si no se presenta al turno:</strong> la seña no se devuelve.</p>
+      <p><strong>Hasta 12 horas antes del turno:</strong> se puede reprogramar. Se elige entre dejar la seña como crédito o que se reembolse el dinero.</p>
+      <p><strong>Con menos de 12 horas de anticipación, o si no se presenta al turno:</strong> se pierde la seña.</p>
     </div>
     <a class="btn btn-contorno" href="index.html" style="margin-top:4px">Volver al inicio</a>
   </section>
@@ -201,7 +201,7 @@
 <script src="config.js"></script>
 <script>
 // Completá con el WhatsApp del salón (código de país, sin + ni espacios, ej: 5493772123456). Vacío = no se muestra el botón.
-const WHATSAPP = '5491128751300';
+const WHATSAPP = '5493731583333';
 // Datos para transferir la seña (se muestran en la pantalla final)
 const BANCO = { titular: 'Diaz Cesar Augusto', cuit: '20-32062121-7', banco: 'Santander', cbu: '0720505788000035083586' };
 
@@ -266,7 +266,7 @@ function dibujarServicios() {
       const t = document.createElement('span'); t.className = 'txt';
       const n = document.createElement('strong'); n.textContent = x.nombre; t.appendChild(n);
       const d = document.createElement('span'); d.className = 'det'; d.textContent = x.descripcion || ''; d.hidden = !x.descripcion; t.appendChild(d);
-      const pr = document.createElement('span'); pr.className = 'precio'; pr.textContent = Number(x.precio) > 0 ? plata(x.precio) : 'Consultar';
+      const pr = document.createElement('span'); pr.className = 'precio'; pr.textContent = Number(x.precio) > 0 ? (x.precio_desde ? 'Desde ' : '') + plata(x.precio) : 'Consultar';
       b.append(t, pr);
       b.onclick = () => alternar(x);
       cont.appendChild(b);
@@ -311,7 +311,7 @@ function calcularCarrito() {
     desc = r ? Math.round(Number(r.precio) / 2) : 0;
   }
   const total = bruto - desc;
-  return { items, kscan: SEL.kscan, sinPrecio, bruto, desc, total, dur: items.reduce((a, x) => a + duracion(x), 0), principal: SEL.color || SEL.express };
+  return { items, kscan: SEL.kscan, desde: items.some(x => x.precio_desde), sinPrecio, bruto, desc, total, dur: items.reduce((a, x) => a + duracion(x), 0), principal: SEL.color || SEL.express };
 }
 // Orden en que se hacen los servicios
 const secuencia = c => (c.kscan ? ['K-Scan'] : []).concat(c.items.map(x => x.nombre), ['Brushing']).join(' → ');
@@ -351,10 +351,10 @@ function pintarCarrito(aviso) {
   const L = $('#car-lineas'); L.innerHTML = '';
   const linea = (a, b, cls) => { const d = document.createElement('div'); d.className = 'car-l' + (cls ? ' ' + cls : ''); const p = document.createElement('span'), q = document.createElement('span'); p.textContent = a; q.textContent = b; d.append(p, q); L.appendChild(d); };
   if (c.kscan) linea('K-Scan de Kérastase', 'Sin cargo');
-  c.items.forEach(x => linea(x.nombre, Number(x.precio) > 0 ? plata(x.precio) : 'A confirmar'));
+  c.items.forEach(x => linea(x.nombre, Number(x.precio) > 0 ? (x.precio_desde ? 'desde ' : '') + plata(x.precio) : 'A confirmar'));
   if (c.desc) linea('Ritual Kérastase al 50% con tu color', '−' + plata(c.desc), 'd');
-  $('#car-total').textContent = c.sinPrecio ? 'A confirmar' : plata(c.total);
-  $('#car-sena').textContent = c.sinPrecio ? 'A confirmar' : plata(senaDe(c.total));
+  $('#car-total').textContent = c.sinPrecio ? 'A confirmar' : (c.desde ? 'desde ' : '') + plata(c.total);
+  $('#car-sena').textContent = c.sinPrecio ? 'A confirmar' : (c.desde ? 'desde ' : '') + plata(senaDe(c.total));
 }
 $('#car-seguir').onclick = () => { CARRITO = calcularCarrito(); if (CARRITO.items.length) irAFecha(CARRITO); };
 
@@ -432,9 +432,9 @@ function datosResumen(d) {
   if (c.items.length + (c.kscan ? 1 : 0) > 1) f.push(['Orden', secuencia(c)]);
   f.push(['Día', d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })]);
   f.push(['Horario', hhmm(SLOT.t)]);
-  if (c.desc) { f.push(['Subtotal', plata(c.bruto)]); f.push(['Ritual al 50% con tu color', '−' + plata(c.desc)]); }
-  f.push(['Precio', c.sinPrecio ? 'A confirmar' : plata(c.total)]);
-  f.push(['Seña (' + SENA_PCT + '%)', sn ? plata(sn) : 'A confirmar']);
+  if (c.desc) { f.push(['Subtotal', (c.desde ? 'desde ' : '') + plata(c.bruto)]); f.push(['Ritual al 50% con tu color', '−' + plata(c.desc)]); }
+  f.push(['Precio', c.sinPrecio ? 'A confirmar' : (c.desde ? 'desde ' : '') + plata(c.total)]);
+  f.push(['Seña (' + SENA_PCT + '%)', sn ? (c.desde ? 'desde ' : '') + plata(sn) : 'A confirmar']);
   return f;
 }
 let DIA = null;
